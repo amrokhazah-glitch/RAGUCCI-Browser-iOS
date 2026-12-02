@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src https: http: blob:; img-src 'self' data: https: http:; style-src 'self' 'unsafe-inline'; script-src 'self' blob:; connect-src https: http: blob: data:; worker-src blob:" />
+  <title>مشغّل RAGUCCI</title>
+  <link rel="icon" href="mark.png" />
+  <style>
+    :root { --gold:#d4af37; --gold-soft:#e8c56a; --burgundy:#8c2b3b; --ivory:#f3ede2; --muted:#9b8f84; }
+    * { box-sizing: border-box; margin: 0; }
+    html, body { height: 100%; background: #000; overflow: hidden; font: 14px "Segoe UI", Tahoma, sans-serif; color: var(--ivory); user-select: none; }
+    #stage { position: fixed; inset: 0; display: grid; place-items: center; background:
+      radial-gradient(ellipse 60% 50% at 50% 0%, rgba(140,43,59,.25), transparent 70%), #08060a; }
+    video { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; object-fit: contain; outline: none; background: #000; }
+
+    .brandbar { position: absolute; top: 0; left: 0; right: 0; height: 56px; display: flex; align-items: center; gap: 10px;
+      padding: 0 16px; background: linear-gradient(rgba(8,6,10,.85), transparent); z-index: 5; transition: opacity .25s; direction: rtl; }
+    .brandbar img { width: 26px; height: 26px; border-radius: 6px; }
+    .brandbar b { font-size: 14px; font-weight: 600; } .brandbar b span { color: var(--gold); }
+    .brandbar .ttl { margin-inline-start: 14px; color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    #bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px;
+      padding: 12px 16px 14px; background: linear-gradient(transparent, rgba(8,6,10,.55) 30%, rgba(8,6,10,.96) 80%);
+      z-index: 5; transition: opacity .25s; direction: ltr; }
+    #stage.idle .brandbar, #stage.idle #bar { opacity: 0; }
+    .b { all: unset; cursor: pointer; color: var(--ivory); font: 17px sans-serif; width: 36px; height: 34px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center; }
+    .b:hover { background: rgba(212,175,55,.2); }
+    .b.sm { width: auto; padding: 0 9px; font-size: 13px; }
+    #seek { flex: 1; min-width: 80px; accent-color: var(--burgundy); height: 5px; cursor: pointer; }
+    #time { font-size: 12px; color: var(--ivory); min-width: 108px; text-align: center; font-variant-numeric: tabular-nums; }
+    #vol { width: 90px; accent-color: var(--gold); height: 5px; cursor: pointer; }
+    .menu { position: absolute; bottom: 58px; background: #1c1719; border: 1px solid #3a2e32; border-radius: 10px; padding: 6px; display: none; flex-direction: column; min-width: 120px; }
+    .menu.show { display: flex; }
+    .menu div { padding: 7px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+    .menu div:hover { background: rgba(212,175,55,.16); }
+    .menu div.on { color: var(--gold); }
+    #speedMenu, #qualityMenu { right: 16px; left: auto; }
+
+    #err { position: absolute; inset: 0; display: none; place-items: center; text-align: center; z-index: 8; padding: 20px; }
+    #err.show { display: grid; }
+    #err .card { max-width: 440px; }
+    #err img { width: 72px; border-radius: 50%; box-shadow: 0 0 0 2px var(--gold); opacity: .85; }
+    #err h2 { margin: 16px 0 8px; font-size: 20px; color: var(--gold-soft); }
+    #err p { color: var(--muted); line-height: 1.8; }
+    #spin { position: absolute; width: 44px; height: 44px; border: 3px solid rgba(212,175,55,.25); border-top-color: var(--gold); border-radius: 50%; animation: s 1s linear infinite; z-index: 4; }
+    @keyframes s { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="stage" class="loading">
+    <video id="v" playsinline autoplay></video>
+    <div id="spin"></div>
+
+    <div class="brandbar">
+      <img src="mark.png" alt="" /><b>RAGUCCI <span>Player</span></b>
+      <span class="ttl" id="ttl"></span>
+    </div>
+
+    <div id="bar">
+      <button class="b" id="play" title="تشغيل/إيقاف (مسافة)">▶</button>
+      <button class="b sm" id="back" title="رجوع 10 ثواني (←)">⟲10</button>
+      <button class="b sm" id="fwd" title="تقدّم 10 ثواني (→)">10⟳</button>
+      <input id="seek" type="range" min="0" max="1000" value="0" />
+      <span id="time">0:00 / 0:00</span>
+      <button class="b" id="mute" title="كتم (M)">🔊</button>
+      <input id="vol" type="range" min="0" max="1" step="0.05" value="1" />
+      <button class="b sm" id="quality" title="الجودة" style="display:none">تلقائي</button>
+      <button class="b sm" id="speed" title="السرعة">1x</button>
+      <button class="b" id="pip" title="نافذة عائمة">⧉</button>
+      <button class="b" id="full" title="ملء الشاشة (F)">⛶</button>
+      <div class="menu" id="speedMenu"></div>
+      <div class="menu" id="qualityMenu"></div>
+    </div>
+
+    <div id="err">
+      <div class="card">
+        <img src="mark.png" alt="" />
+        <h2>ما قدرنا نشغّل هالفيديو هون</h2>
+        <p>هالسيرفر بيمنع تشغيل الفيديو برّا موقعه. جرّب ترجع للموقع وتختار <b style="color:var(--gold-soft)">سيرفر تاني</b> (VideoTube / OkStream / UpDown) وبعدها اكبس زر المشغّل.</p>
+      </div>
+    </div>
+  </div>
+  <script src="hls.min.js"></script>
+  <script src="player.js"></script>
+</body>
+</html>

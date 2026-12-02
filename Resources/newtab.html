@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>RAGUCCI</title>
+<style>
+  :root { --gold:#d4af37; --gold-soft:#e8c56a; --burgundy:#8c2b3b; --charcoal:#141113; --ivory:#f3ede2; --muted:#9b8f84; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; margin:0; }
+  html,body { height:100%; }
+  body {
+    font: 15px -apple-system, "Segoe UI", Tahoma, sans-serif; color:var(--ivory);
+    background:
+      radial-gradient(60% 40% at 50% -5%, rgba(140,43,59,.55), transparent 70%),
+      radial-gradient(50% 35% at 85% 20%, rgba(212,175,55,.14), transparent 70%),
+      radial-gradient(40% 30% at 10% 30%, rgba(140,43,59,.25), transparent 70%),
+      var(--charcoal);
+    overflow-x:hidden; min-height:100%;
+    padding: env(safe-area-inset-top) 18px env(safe-area-inset-bottom);
+    display:flex; flex-direction:column; align-items:center;
+  }
+  .aurora { position:fixed; inset:-40% -20% auto -20%; height:70%; z-index:-1; filter:blur(60px); opacity:.5;
+    background: conic-gradient(from 180deg at 50% 50%, rgba(140,43,59,.4), rgba(212,175,55,.15), rgba(140,43,59,.4));
+    animation: spin 26s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .brand { margin-top: 12vh; display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .mark { width:92px; height:92px; border-radius:24px; box-shadow:0 10px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(212,175,55,.25);
+    animation: float 5s ease-in-out infinite; }
+  @keyframes float { 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-9px) } }
+  .title { font-size:26px; font-weight:800; letter-spacing:.5px; }
+  .title span { color:var(--gold); }
+  .sub { color:var(--muted); font-size:13px; margin-top:-6px; }
+
+  form.search { margin-top:26px; width:100%; max-width:520px; position:relative; }
+  .search input { width:100%; padding:15px 48px 15px 18px; border-radius:16px; border:1px solid rgba(212,175,55,.25);
+    background:rgba(28,23,25,.85); color:var(--ivory); font-size:16px; outline:none; }
+  .search input::placeholder { color:var(--muted); }
+  .search .ic { position:absolute; inset-inline-start:16px; top:50%; transform:translateY(-50%); color:var(--gold); font-size:17px; }
+
+  .tiles { margin:30px 0 20px; width:100%; max-width:520px; display:grid; grid-template-columns:repeat(4,1fr); gap:16px 12px; }
+  .tile { display:flex; flex-direction:column; align-items:center; gap:7px; text-decoration:none; color:var(--ivory); }
+  .tile .box { width:58px; height:58px; border-radius:17px; display:grid; place-items:center;
+    background:rgba(28,23,25,.9); border:1px solid rgba(212,175,55,.18); box-shadow:0 6px 16px rgba(0,0,0,.35);
+    transition: transform .15s, border-color .15s; }
+  .tile:active .box { transform:scale(.92); border-color:var(--gold); }
+  .tile img { width:30px; height:30px; border-radius:7px; }
+  .tile .lbl { font-size:11px; color:var(--muted); }
+</style>
+</head>
+<body>
+  <div class="aurora"></div>
+  <div class="brand">
+    <img class="mark" src="mark.png" alt="" />
+    <div class="title">RAGUCCI <span>Browser</span></div>
+    <div class="sub">متصفّحك الخاص</div>
+  </div>
+
+  <form class="search" action="https://www.google.com/search" method="get" autocomplete="off">
+    <span class="ic">⌕</span>
+    <input name="q" type="text" placeholder="ابحث في جوجل أو اكتب رابط" />
+  </form>
+
+  <div class="tiles" id="tiles"></div>
+
+  <script>
+    var SITES = [
+      ['يوتيوب','https://m.youtube.com','youtube.com'],
+      ['نتفلكس','https://www.netflix.com','netflix.com'],
+      ['توب سينما','https://web.topcinema.cam','topcinema.cam'],
+      ['تويتش','https://m.twitch.tv','twitch.tv'],
+      ['كيك','https://kick.com','kick.com'],
+      ['انستغرام','https://www.instagram.com','instagram.com'],
+      ['HLTV','https://www.hltv.org','hltv.org'],
+      ['Online-Fix','https://online-fix.me','online-fix.me'],
+      ['جوجل','https://www.google.com','google.com'],
+      ['واتساب','https://web.whatsapp.com','whatsapp.com'],
+      ['X','https://x.com','x.com'],
+      ['تيك توك','https://www.tiktok.com','tiktok.com']
+    ];
+    var box = document.getElementById('tiles');
+    SITES.forEach(function (s) {
+      var a = document.createElement('a'); a.className = 'tile'; a.href = s[1];
+      a.innerHTML = '<div class="box"><img src="https://www.google.com/s2/favicons?domain=' + s[2] + '&sz=64" alt=""></div><div class="lbl">' + s[0] + '</div>';
+      box.appendChild(a);
+    });
+  </script>
+</body>
+</html>

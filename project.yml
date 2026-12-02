@@ -2,7 +2,7 @@ name: RAGUCCIBrowser
 options:
   bundleIdPrefix: com.ragucci
   deploymentTarget:
-    iOS: "15.0"
+    iOS: "16.0"
   createIntermediateGroups: true
 settings:
   base:
