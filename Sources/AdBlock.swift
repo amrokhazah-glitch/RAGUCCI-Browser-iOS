@@ -12,13 +12,13 @@ enum AdBlock {
         }
     }
 
-    // Compile the bundled rules and attach them, then call completion.
-    static func apply(to web: WKWebView, completion: @escaping () -> Void) {
+    // Compile the bundled rules and attach them to the SAME content controller the web view uses.
+    static func apply(to ucc: WKUserContentController, completion: @escaping () -> Void) {
         guard let url = Bundle.main.url(forResource: "adblock", withExtension: "json"),
-              let json = try? String(contentsOf: url, encoding: .utf8) else { completion(); return }
-        WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "ragucci-adblock",
-                                                                encodedContentRuleList: json) { list, _ in
-            if let list = list { web.configuration.userContentController.add(list) }
+              let json = try? String(contentsOf: url, encoding: .utf8),
+              let store = WKContentRuleListStore.default() else { completion(); return }
+        store.compileContentRuleList(forIdentifier: "ragucci-adblock", encodedContentRuleList: json) { list, _ in
+            if let list = list { ucc.add(list) }
             completion()
         }
     }

@@ -26,7 +26,7 @@ struct WebView: UIViewRepresentable {
         context.coordinator.web = web
         context.coordinator.observe(web)
 
-        AdBlock.apply(to: web) {
+        AdBlock.apply(to: ucc) {
             if web.url == nil { web.load(URLRequest(url: BrowserModel.home)) }
         }
         return web

@@ -6,7 +6,6 @@ struct RAGUCCIBrowserApp: App {
         WindowGroup {
             ContentView()
                 .preferredColorScheme(.dark)
-                .statusBarHidden(false)
         }
     }
 }
