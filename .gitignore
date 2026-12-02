@@ -1,0 +1,7 @@
+RAGUCCIBrowser.xcodeproj/
+build/
+Payload/
+*.ipa
+.DS_Store
+DerivedData/
+*.xcuserstate
