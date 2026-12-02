@@ -96,7 +96,7 @@ final class BrowserState: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     func load(_ url: URL) { active?.webView.load(URLRequest(url: url)) }
     func back()    { active?.webView.goBack() }
     func forward() { active?.webView.goForward() }
-    func reload()  { if let t = active { t.isLoading ? t.webView.stopLoading() : t.webView.reload() } }
+    func reload()  { guard let t = active else { return }; if t.isLoading { t.webView.stopLoading() } else { t.webView.reload() } }
     func home()    { if let t = active { loadHome(t) } }
     func openYouTube() { load(URL(string: "https://m.youtube.com")!) }
 

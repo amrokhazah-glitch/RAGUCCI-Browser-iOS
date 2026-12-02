@@ -87,7 +87,10 @@ struct SettingsSheet: View {
     @ObservedObject var settings: AppSettings
     @Environment(\.dismiss) private var dismiss
 
-    init(state: BrowserState) { self.state = state; self.settings = state.settings }
+    init(state: BrowserState) {
+        _state = ObservedObject(wrappedValue: state)
+        _settings = ObservedObject(wrappedValue: state.settings)
+    }
 
     var body: some View {
         NavigationView {
