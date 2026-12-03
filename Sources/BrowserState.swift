@@ -1,9 +1,10 @@
 import SwiftUI
 import WebKit
 
-final class BrowserState: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate {
+final class BrowserState: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     @Published var tabs: [WebTab] = []
     @Published var activeID: UUID?
+    @Published var openTube = false   // present the RAGUCCI TUBE sub-app full-screen
 
     let settings: AppSettings
     let bookmarks = BookmarkStore()
@@ -15,8 +16,30 @@ final class BrowserState: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         self.settings = settings
         super.init()
         rebuildUserScripts()
+        contentController.add(self, name: "ragucci")   // page -> app bridge (open the TUBE sub-app)
         compileRules()
         addTab()
+    }
+
+    // The RAGUCCI TUBE sub-app runs in its own persistent web view (keeps your place between opens).
+    lazy var tubeWebView: WKWebView = {
+        let w = WKWebView(frame: .zero, configuration: makeConfig())
+        w.customUserAgent = WebTab.mobileUA
+        w.allowsBackForwardNavigationGestures = true
+        w.scrollView.contentInsetAdjustmentBehavior = .never
+        w.isOpaque = false
+        w.backgroundColor = UIColor(red: 0x14/255, green: 0x11/255, blue: 0x13/255, alpha: 1)
+        w.navigationDelegate = self
+        w.uiDelegate = self
+        w.load(URLRequest(url: URL(string: "https://m.youtube.com")!))
+        return w
+    }()
+    func tubeHome() { tubeWebView.load(URLRequest(url: URL(string: "https://m.youtube.com")!)) }
+
+    func userContentController(_ u: WKUserContentController, didReceive message: WKScriptMessage) {
+        if message.name == "ragucci", let body = message.body as? String, body == "tube" {
+            DispatchQueue.main.async { self.openTube = true }
+        }
     }
 
     var active: WebTab? { tabs.first { $0.id == activeID } }

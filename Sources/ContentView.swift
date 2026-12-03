@@ -33,10 +33,12 @@ struct ContentView: View {
         .sheet(isPresented: $showTabs) { TabsSheet(state: state) }
         .sheet(isPresented: $showBookmarks) { BookmarksSheet(state: state) }
         .sheet(isPresented: $showSettings) { SettingsSheet(state: state) }
+        .fullScreenCover(isPresented: $state.openTube) { RagucciTubeView(state: state) }
         .confirmationDialog("القائمة", isPresented: $showMenu, titleVisibility: .visible) { menuButtons }
     }
 
     @ViewBuilder private var menuButtons: some View {
+        Button("RAGUCCI TUBE") { state.openTube = true }
         Button("تبويب جديد") { state.addTab() }
         Button(isBookmarked ? "إزالة من المفضّلة" : "إضافة للمفضّلة") { toggleBookmark() }
         Button("المفضّلة") { showBookmarks = true }
