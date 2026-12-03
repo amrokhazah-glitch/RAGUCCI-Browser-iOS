@@ -1,7 +1,8 @@
 import SwiftUI
 import WebKit
+import AuthenticationServices
 
-final class BrowserState: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
+final class BrowserState: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, ASWebAuthenticationPresentationContextProviding {
     @Published var tabs: [WebTab] = []
     @Published var activeID: UUID?
     @Published var openTube = false   // present the RAGUCCI TUBE sub-app full-screen
@@ -43,6 +44,71 @@ final class BrowserState: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         if message.name == "ragucci", let body = message.body as? String, body == "tube" {
             DispatchQueue.main.async { self.openTube = true }
         }
+    }
+
+    // MARK: Google sign-in for the TUBE sub-app.
+    // Google blocks OAuth inside an embedded web view, so when the TUBE page tries to
+    // open accounts.google.com we divert the whole sign-in into ASWebAuthenticationSession
+    // (a real Safari window Google accepts). When it finishes, our /app-auth-done page
+    // hands the session cookies back through the raguccitube:// scheme and we install them
+    // into the TUBE web view, which then reloads signed-in.
+    private var authSession: ASWebAuthenticationSession?
+
+    func startTubeLogin() {
+        guard let url = URL(string: BrowserState.tubeAppURL + "/app-auth") else { return }
+        let session = ASWebAuthenticationSession(url: url, callbackURLScheme: "raguccitube") { [weak self] callbackURL, _ in
+            guard let self = self, let cb = callbackURL,
+                  let comps = URLComponents(url: cb, resolvingAgainstBaseURL: false),
+                  let d = comps.queryItems?.first(where: { $0.name == "d" })?.value,
+                  let data = Data(base64Encoded: d),
+                  let arr = (try? JSONSerialization.jsonObject(with: data)) as? [[String: String]] else { return }
+            self.installTubeCookies(arr)
+        }
+        session.presentationContextProvider = self
+        session.prefersEphemeralWebBrowserSession = false
+        authSession = session
+        DispatchQueue.main.async { session.start() }
+    }
+
+    private func installTubeCookies(_ cookies: [[String: String]]) {
+        let store = tubeWebView.configuration.websiteDataStore.httpCookieStore
+        let group = DispatchGroup()
+        for c in cookies {
+            guard let name = c["n"], let value = c["v"] else { continue }
+            var props: [HTTPCookiePropertyKey: Any] = [
+                .name: name,
+                .value: value,
+                .domain: "ragucci-tube.vercel.app",
+                .path: "/",
+                .secure: "TRUE",
+            ]
+            props[HTTPCookiePropertyKey("HttpOnly")] = "YES"
+            if let cookie = HTTPCookie(properties: props) {
+                group.enter()
+                store.setCookie(cookie) { group.leave() }
+            }
+        }
+        group.notify(queue: .main) { [weak self] in self?.tubeHome() }
+    }
+
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.keyWindow }
+            .first ?? ASPresentationAnchor()
+    }
+
+    // Divert the TUBE sub-app's top-level navigation to Google sign-in into Safari.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if webView === tubeWebView,
+           navigationAction.targetFrame?.isMainFrame == true,
+           let host = navigationAction.request.url?.host,
+           host.contains("accounts.google.com") || host.contains("accounts.youtube.com") {
+            decisionHandler(.cancel)
+            startTubeLogin()
+            return
+        }
+        decisionHandler(.allow)
     }
 
     var active: WebTab? { tabs.first { $0.id == activeID } }
