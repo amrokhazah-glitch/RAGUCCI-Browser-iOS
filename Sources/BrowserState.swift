@@ -81,6 +81,9 @@ final class BrowserState: NSObject, ObservableObject, WKNavigationDelegate, WKUI
                 .domain: "ragucci-tube.vercel.app",
                 .path: "/",
                 .secure: "TRUE",
+                // Give the cookie a real expiry so it is persisted to disk and the
+                // user stays signed in after the app is closed and reopened.
+                .expires: Date(timeIntervalSinceNow: 60 * 60 * 24 * 30),
             ]
             props[HTTPCookiePropertyKey("HttpOnly")] = "YES"
             if let cookie = HTTPCookie(properties: props) {
