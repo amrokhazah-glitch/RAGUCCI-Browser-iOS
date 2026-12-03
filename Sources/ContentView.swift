@@ -34,6 +34,12 @@ struct ContentView: View {
         .sheet(isPresented: $showBookmarks) { BookmarksSheet(state: state) }
         .sheet(isPresented: $showSettings) { SettingsSheet(state: state) }
         .fullScreenCover(isPresented: $state.openTube) { RagucciTubeView(state: state) }
+        .fullScreenCover(item: $state.playerItem) { req in
+            VideoPlayerView(request: req).ignoresSafeArea().background(Color.black.ignoresSafeArea())
+        }
+        .alert("ابدأ تشغيل الفيديو أول، بعدين اكبس زر المشغّل", isPresented: $state.noVideo) {
+            Button("تمام", role: .cancel) {}
+        }
         .confirmationDialog("القائمة", isPresented: $showMenu, titleVisibility: .visible) { menuButtons }
     }
 
@@ -126,6 +132,10 @@ struct TopBar: View {
             .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 11).stroke(Rag.gold.opacity(focused ? 0.6 : 0.12), lineWidth: 1))
 
+            Button { state.openPlayer() } label: {
+                Image(systemName: "play.circle.fill")
+                    .font(.system(size: 18)).foregroundColor(Rag.gold)
+            }
             Button { state.reload() } label: {
                 Image(systemName: tab.isLoading ? "xmark" : "arrow.clockwise")
                     .font(.system(size: 15, weight: .semibold)).foregroundColor(Rag.ivory)

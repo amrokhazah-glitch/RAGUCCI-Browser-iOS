@@ -5,6 +5,8 @@ final class BrowserState: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     @Published var tabs: [WebTab] = []
     @Published var activeID: UUID?
     @Published var openTube = false   // present the RAGUCCI TUBE sub-app full-screen
+    @Published var playerItem: PlayerRequest?   // present the native RAGUCCI player
+    @Published var noVideo = false              // "start a video first" hint
 
     let settings: AppSettings
     let bookmarks = BookmarkStore()
@@ -123,6 +125,23 @@ final class BrowserState: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     func reload()  { guard let t = active else { return }; if t.isLoading { t.webView.stopLoading() } else { t.webView.reload() } }
     func home()    { if let t = active { loadHome(t) } }
     func openYouTube() { load(URL(string: "https://m.youtube.com")!) }
+
+    // RAGUCCI player: ask the page for the playing video's real stream, then open it in AVPlayer.
+    func openPlayer() {
+        guard let wc = active?.webView else { noVideo = true; return }
+        wc.evaluateJavaScript("window.__ragFindVideo ? window.__ragFindVideo() : ''") { [weak self] result, _ in
+            guard let self = self,
+                  let s = result as? String, let data = s.data(using: .utf8),
+                  let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+                  let src = obj["src"] as? String, src.hasPrefix("http"), let url = URL(string: src) else {
+                DispatchQueue.main.async { self?.noVideo = true }; return
+            }
+            var time = 0.0
+            if let t = obj["time"] as? Double { time = t } else if let t = obj["time"] as? Int { time = Double(t) }
+            let referer = obj["referer"] as? String
+            DispatchQueue.main.async { self.playerItem = PlayerRequest(url: url, time: time, referer: referer) }
+        }
+    }
 
     // MARK: toggles
     func setAdBlock(_ on: Bool) {
