@@ -33,10 +33,11 @@ final class BrowserState: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         w.backgroundColor = UIColor(red: 0x14/255, green: 0x11/255, blue: 0x13/255, alpha: 1)
         w.navigationDelegate = self
         w.uiDelegate = self
-        w.load(URLRequest(url: URL(string: "https://m.youtube.com")!))
+        w.load(URLRequest(url: URL(string: BrowserState.tubeAppURL)!))
         return w
     }()
-    func tubeHome() { tubeWebView.load(URLRequest(url: URL(string: "https://m.youtube.com")!)) }
+    static let tubeAppURL = "https://ragucci-tube.vercel.app"
+    func tubeHome() { tubeWebView.load(URLRequest(url: URL(string: BrowserState.tubeAppURL)!)) }
 
     func userContentController(_ u: WKUserContentController, didReceive message: WKScriptMessage) {
         if message.name == "ragucci", let body = message.body as? String, body == "tube" {
