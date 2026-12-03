@@ -45,6 +45,7 @@ final class BrowserState: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         if let s = script("mediasniff", atStart: true, allFrames: true) { contentController.addUserScript(s) }
         if let s = script("cosmetic", atStart: true, allFrames: true) { contentController.addUserScript(s) }
         if let s = script("youtube", atStart: true, allFrames: true) { contentController.addUserScript(s) }
+        if let s = script("raguccitube", atStart: true, allFrames: false) { contentController.addUserScript(s) }
         if let s = script("darkmode", atStart: false, allFrames: false) { contentController.addUserScript(s) }
     }
 

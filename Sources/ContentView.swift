@@ -75,9 +75,12 @@ struct ContentView: View {
             navButton("line.3.horizontal", enabled: true) { showMenu = true }
         }
         .padding(.horizontal, 26)
-        .padding(.top, 9)
+        .padding(.top, 10)
         .padding(.bottom, 4)
-        .background(Rag.charcoal)
+        .background(
+            LinearGradient(colors: [Rag.charcoal, Rag.burgundy.opacity(0.12)], startPoint: .top, endPoint: .bottom)
+        )
+        .overlay(Rectangle().fill(Rag.gold.opacity(0.14)).frame(height: 0.6), alignment: .top)
     }
 
     private func navButton(_ name: String, enabled: Bool, action: @escaping () -> Void) -> some View {
@@ -96,7 +99,13 @@ struct TopBar: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Text("RAGUCCI").font(.system(size: 13, weight: .heavy)).foregroundColor(Rag.gold).fixedSize()
+            HStack(spacing: 5) {
+                RoundedRectangle(cornerRadius: 5)
+                    .fill(LinearGradient(colors: [Rag.burgundy, Rag.gold], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .frame(width: 16, height: 16)
+                    .overlay(RoundedRectangle(cornerRadius: 5).stroke(Rag.gold.opacity(0.5), lineWidth: 0.6))
+                Text("RAGUCCI").font(.system(size: 13, weight: .heavy)).foregroundColor(Rag.gold).fixedSize()
+            }
             HStack(spacing: 8) {
                 Image(systemName: tab.urlString.hasPrefix("https") ? "lock.fill" : "magnifyingglass")
                     .font(.system(size: 11)).foregroundColor(Rag.muted)
@@ -120,7 +129,11 @@ struct TopBar: View {
                     .font(.system(size: 15, weight: .semibold)).foregroundColor(Rag.ivory)
             }
         }
-        .padding(.horizontal, 12).padding(.vertical, 8).background(Rag.charcoal)
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(
+            LinearGradient(colors: [Rag.burgundy.opacity(0.18), Rag.charcoal], startPoint: .top, endPoint: .bottom)
+        )
+        .overlay(Rectangle().fill(Rag.gold.opacity(0.14)).frame(height: 0.6), alignment: .bottom)
         .onChange(of: focused) { f in
             if f { text = tab.urlString.hasPrefix("http") ? tab.urlString : "" }
             else { syncText() }
